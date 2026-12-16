@@ -413,7 +413,7 @@ def build_home_prerender(posts: list[Post], limit: int = 8) -> str:
         for name in CATEGORY_SLUGS
     )
     return (
-        '<div style="max-width:1140px;margin:0 auto;padding:24px 20px 64px">'
+        '<div class="sn-ssg" style="max-width:1140px;margin:0 auto;padding:24px 20px 64px">'
         '<h1>sage news – Neuigkeiten zu Sage 100, Sage X3, Sage Operations und Sage HR</h1>'
         f'<nav>{cat_links}</nav>'
         f'{render_card_grid(posts[:limit])}'
@@ -847,7 +847,7 @@ def cleanup_generated_dirs(valid_slugs: set[str], dry_run: bool = False) -> list
     return sorted(removed)
 
 
-JS_SOURCES = ['tweaks-panel.jsx', 'app.jsx']
+JS_SOURCES = ['tweaks-panel.jsx', 'matrix.js', 'app.jsx']
 FINGERPRINT_PATH = ROOT / 'assets' / 'js' / '.sources.sha256'
 
 
@@ -865,6 +865,27 @@ def write_fingerprint() -> None:
     print('JS-Fingerprint geschrieben.')
 
 
+OWN_SCRIPT = re.compile(r'src="assets/js/(tweaks-panel|matrix|app)\.js(?:\?v=[0-9a-f]*)?"')
+
+
+def sync_script_versions() -> None:
+    """/assets/* wird ein Jahr lang als immutable gecacht (_headers). Ohne
+    Version in der URL saehen wiederkehrende Besucher ein neues Bundle nie."""
+    version = js_fingerprint()[:10]
+    text = INDEX_PATH.read_text(encoding='utf-8')
+    INDEX_PATH.write_text(
+        OWN_SCRIPT.sub(rf'src="assets/js/\1.js?v={version}"', text), encoding='utf-8')
+
+
+def check_script_versions() -> None:
+    version = js_fingerprint()[:10]
+    text = INDEX_PATH.read_text(encoding='utf-8')
+    for source in JS_SOURCES:
+        name = Path(source).stem
+        if f'src="assets/js/{name}.js?v={version}"' not in text:
+            raise ValueError(f'index.html laedt assets/js/{name}.js nicht in der aktuellen Version')
+
+
 def check_fingerprint() -> None:
     if not FINGERPRINT_PATH.exists():
         raise ValueError(
@@ -876,7 +897,7 @@ def check_fingerprint() -> None:
 
 ESBUILD_VERSION = '0.24.0'
 ESBUILD_ARGS = [
-    'src/tweaks-panel.jsx', 'src/app.jsx',
+    'src/tweaks-panel.jsx', 'src/matrix.js', 'src/app.jsx',
     '--outdir=assets/js',
     '--jsx-factory=React.createElement',
     '--jsx-fragment=React.Fragment',
@@ -990,6 +1011,7 @@ def build() -> None:
     MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     sync_index_loader()
     compile_js()
+    sync_script_versions()
     sync_home_prerender(posts)
     valid_slugs = {post.slug for post in posts}
     cleanup_generated_dirs(valid_slugs)
@@ -1123,6 +1145,7 @@ def validate() -> None:
     if not FEED_PATH.exists():
         raise ValueError('feed.xml fehlt')
     check_fingerprint()
+    check_script_versions()
 
     print(f'Validated {len(posts)} posts, {len(grouped)} category pages, '
           f'{archives} archive pages, {folds} folded pages, '
@@ -1138,6 +1161,7 @@ def main() -> None:
         build()
     elif args.command == 'fingerprint':
         write_fingerprint()
+        sync_script_versions()
     else:
         validate()
 

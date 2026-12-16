@@ -31,6 +31,10 @@ node_modules/
 # das Icon im Seitenkopf waere dann 404.
 /Plan-and-Dispatch_icon.png
 
+# Originale der roten Version; ausgeliefert werden die kleinen WebP-Fassungen.
+/assets/sage-news_Logo_red.png
+/assets/sage-news_banner_red.jpeg
+
 package.json
 package-lock.json
 wrangler.jsonc
