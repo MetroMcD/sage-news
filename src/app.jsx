@@ -58,24 +58,26 @@ async function loadPostsFromManifest() {
 }
 
 // ── BRAND COLORS ───────────────────────────────────────────────────────────
+// Zweiter Wert = Blau. Die rote Version ueberschreibt nur die Variablen
+// (index.html, html[data-theme="red"]).
 const CATEGORY_META = {
-  "Alle":             { color: "#0a3b93", bg: "#dceeff" },
-  "Sage 100":         { color: "#0a3b93", bg: "#dceeff" },
-  "Sage X3":          { color: "#1a6b3a", bg: "#d4f0e0" },
-  "Sage Operations":  { color: "#7b3a00", bg: "#fde8cc" },
-  "Sage Intact":      { color: "#5a1d8a", bg: "#ede0f8" },
-  "Sage HR":          { color: "#9d174d", bg: "#fce7f3" }
+  "Alle":             { color: "var(--cat-s100-fg, #0a3b93)", bg: "var(--cat-s100-bg, #dceeff)" },
+  "Sage 100":         { color: "var(--cat-s100-fg, #0a3b93)", bg: "var(--cat-s100-bg, #dceeff)" },
+  "Sage X3":          { color: "var(--cat-x3-fg, #1a6b3a)", bg: "var(--cat-x3-bg, #d4f0e0)" },
+  "Sage Operations":  { color: "var(--cat-ops-fg, #7b3a00)", bg: "var(--cat-ops-bg, #fde8cc)" },
+  "Sage Intact":      { color: "var(--cat-intact-fg, #5a1d8a)", bg: "var(--cat-intact-bg, #ede0f8)" },
+  "Sage HR":          { color: "var(--cat-hr-fg, #9d174d)", bg: "var(--cat-hr-bg, #fce7f3)" }
 };
 const TAG_COLORS = {
-  "Release":    { bg: "#e8f0fe", color: "#1a56db" },
-  "Neu":        { bg: "#d4f0e0", color: "#1a6b3a" },
-  "KI":         { bg: "#fde8cc", color: "#7b3a00" },
-  "Cloud":      { bg: "#e0f0ff", color: "#0a5a99" },
-  "Compliance": { bg: "#fde8e8", color: "#9b1c1c" },
-  "Perspektive":{ bg: "#ede0f8", color: "#5a1d8a" },
-  "Tool":       { bg: "#f0f0f0", color: "#374151" },
-  "API":        { bg: "#e8fce8", color: "#1a6b3a" },
-  "News":       { bg: "#f0f4ff", color: "#3730a3" }
+  "Release":    { bg: "var(--tag-bg, #e8f0fe)", color: "var(--tag-fg, #1a56db)" },
+  "Neu":        { bg: "var(--tag-bg, #d4f0e0)", color: "var(--tag-fg, #1a6b3a)" },
+  "KI":         { bg: "var(--tag-bg, #fde8cc)", color: "var(--tag-fg, #7b3a00)" },
+  "Cloud":      { bg: "var(--tag-bg, #e0f0ff)", color: "var(--tag-fg, #0a5a99)" },
+  "Compliance": { bg: "var(--tag-bg, #fde8e8)", color: "var(--tag-fg, #9b1c1c)" },
+  "Perspektive":{ bg: "var(--tag-bg, #ede0f8)", color: "var(--tag-fg, #5a1d8a)" },
+  "Tool":       { bg: "var(--tag-bg, #f0f0f0)", color: "var(--tag-fg, #374151)" },
+  "API":        { bg: "var(--tag-bg, #e8fce8)", color: "var(--tag-fg, #1a6b3a)" },
+  "News":       { bg: "var(--tag-bg, #f0f4ff)", color: "var(--tag-fg, #3730a3)" }
 };
 
 // ── BADGE COMPONENTS ───────────────────────────────────────────────────────
@@ -92,13 +94,40 @@ function CategoryBadge({ category, small }) {
 }
 
 function TagBadge({ tag }) {
-  const meta = TAG_COLORS[tag] || { bg: "#f0f0f0", color: "#374151" };
+  const meta = TAG_COLORS[tag] || { bg: "var(--tag-bg, #f0f0f0)", color: "var(--tag-fg, #374151)" };
   return (
     <span style={{
       display: "inline-block", background: meta.bg, color: meta.color,
       fontWeight: 600, fontSize: "11px", padding: "2px 8px",
       borderRadius: "999px", whiteSpace: "nowrap"
     }}>{tag}</span>
+  );
+}
+
+// ── VERSION (blau/rot) ─────────────────────────────────────────────────────
+// Gesetzt von src/matrix.js beim Klick auf eine Pille.
+function currentTheme() {
+  return document.documentElement.dataset.theme === "red" ? "red" : "blue";
+}
+function useTheme() {
+  const [theme, setTheme] = useState(currentTheme);
+  useEffect(() => {
+    const sync = () => setTheme(currentTheme());
+    window.addEventListener("sn-theme", sync);
+    return () => window.removeEventListener("sn-theme", sync);
+  }, []);
+  return theme;
+}
+
+// Das blaue Logo hat breite transparente Raender (3:1). Das rote ist eng
+// beschnitten und bekommt dieselbe Flaeche, damit das Menue nicht springt.
+function Logo({ height }) {
+  const red = useTheme() === "red";
+  return (
+    <img src={red ? "/assets/sage-news_logo_red.webp" : "assets/sage-news_logo_3.png"} alt="sage news"
+      style={red
+        ? { height: height + "px", width: height * 3 + "px", objectFit: "contain", display: "block" }
+        : { height: height + "px", width: "auto", display: "block", mixBlendMode: "lighten" }} />
   );
 }
 
@@ -142,7 +171,7 @@ function Header({ page, setPage, accentColor }) {
   function handleNav(id) { setPage(id); setMenuOpen(false); }
 
   return (
-    <header style={{
+    <header data-mx-block="" style={{
       background: "var(--sn-blue-950)",
       borderBottom: "1.5px solid rgba(255,255,255,0.08)",
       position: "sticky", top: 0, zIndex: 100
@@ -156,8 +185,7 @@ function Header({ page, setPage, accentColor }) {
             background: "none", border: "none", cursor: "pointer",
             padding: 0, flexShrink: 0, lineHeight: 0
           }} title="Zur Startseite">
-            <img src="assets/sage-news_logo_3.png" alt="sage news"
-              style={{ height: "52px", width: "auto", display: "block", mixBlendMode: "lighten" }} />
+            <Logo height={52} />
           </button>
 
           {/* Divider — hidden on mobile */}
@@ -232,7 +260,7 @@ function Header({ page, setPage, accentColor }) {
               const isActive = page === item.id;
               const style = {
                 background: isActive ? accentColor : "transparent",
-                color: isActive ? "#07172f" : "rgba(255,255,255,0.85)",
+                color: isActive ? "var(--sn-on-accent, #07172f)" : "rgba(255,255,255,0.85)",
                 fontWeight: isActive ? 700 : 500,
                 fontSize: "15px", padding: "11px 14px",
                 borderRadius: "8px", border: "none",
@@ -299,7 +327,7 @@ function Header({ page, setPage, accentColor }) {
              laeuft sie ueber den Bildschirmrand hinaus. 240px sind schmal
              genug, dass die auf den Knopf zentrierte Blase innen bleibt. */
           width: max-content; max-width: 240px;
-          box-shadow: 0 6px 20px rgba(6,27,73,0.28);
+          box-shadow: 0 6px 20px rgba(var(--sn-shadow, 6,27,73),0.28);
           opacity: 0; visibility: hidden; pointer-events: none;
           transition: opacity 0.12s; z-index: 200;
         }
@@ -353,7 +381,7 @@ function Header({ page, setPage, accentColor }) {
             left: 0 !important;
             top: 0 !important;
             bottom: auto !important;
-            background: radial-gradient(circle at 50% 35%, rgba(255,210,46,0.16) 0%, transparent 68%) !important;
+            background: radial-gradient(circle at 50% 35%, rgba(var(--sn-portrait-glow, 255,210,46),0.16) 0%, transparent 68%) !important;
           }
         }
       `}</style>
@@ -369,7 +397,7 @@ function NavItem({ label, active, accentColor, onClick, href, spa = false }) {
   // Links das Schriftbild nicht veraendert, wird Arial hier explizit gesetzt.
   const style = {
     background: highlight ? accentColor : "transparent",
-    color: highlight ? "#07172f" : "rgba(255,255,255,0.72)",
+    color: highlight ? "var(--sn-on-accent, #07172f)" : "rgba(255,255,255,0.72)",
     fontFamily: "Arial, sans-serif",
     fontWeight: highlight ? 700 : 500,
     fontSize: "13.5px",
@@ -400,11 +428,12 @@ function NavItem({ label, active, accentColor, onClick, href, spa = false }) {
 
 // ── HERO BANNER ────────────────────────────────────────────────────────────
 function HeroBanner({ headerStyle }) {
+  const red = useTheme() === "red";
   if (headerStyle !== "banner") return null;
   return (
     <div style={{ maxWidth: "1140px", margin: "0 auto", padding: "24px 20px 0" }}>
-      <div style={{ borderRadius: "16px", overflow: "hidden" }}>
-        <img src="assets/sage-news_banner.png" alt="sage news – Wissen, was wirklich zählt."
+      <div data-mx-block="" style={{ borderRadius: "16px", overflow: "hidden" }}>
+        <img src={red ? "/assets/sage-news_banner_red.webp" : "assets/sage-news_banner.png"} alt="sage news – Wissen, was wirklich zählt."
           style={{ width: "100%", display: "block", maxHeight: "250px", objectFit: "cover", objectPosition: "center" }} />
       </div>
     </div>
@@ -429,7 +458,7 @@ function PostCard({ post, featured, onClick, tweaks }) {
   const CardTag = cardProps.as;
   if (featured) {
     return (
-      <CardTag href={cardProps.href} onClick={cardProps.onClick}
+      <CardTag data-mx-block="" href={cardProps.href} onClick={cardProps.onClick}
         onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
         style={{
           display: "block",
@@ -438,21 +467,21 @@ function PostCard({ post, featured, onClick, tweaks }) {
           borderRadius: radius, padding: "28px", cursor: "pointer",
           transition: "transform 0.18s, box-shadow 0.18s",
           transform: hovered ? "translateY(-3px)" : "none",
-          boxShadow: hovered ? "0 12px 40px rgba(6,27,73,0.22)" : "0 4px 16px rgba(6,27,73,0.10)",
+          boxShadow: hovered ? "0 12px 40px rgba(var(--sn-shadow, 6,27,73),0.22)" : "0 4px 16px rgba(var(--sn-shadow, 6,27,73),0.10)",
           gridColumn: "span 2", position: "relative", overflow: "hidden", color: "white"
         }}>
         <div style={{
           position: "absolute", top: "-40px", right: "-40px",
           width: "200px", height: "200px",
-          background: "radial-gradient(circle, rgba(56,169,245,0.15) 0%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(var(--sn-glow, 56,169,245),0.15) 0%, transparent 70%)",
           borderRadius: "50%", pointerEvents: "none"
         }}></div>
         <div style={{ display: "flex", gap: "8px", marginBottom: "12px", flexWrap: "wrap" }}>
           <CategoryBadge category={post.category} />
           <TagBadge tag={post.tag} />
           <span style={{
-            display: "inline-block", background: tweaks?.accentColor ?? "#ffc82e",
-            color: "#07172f", fontWeight: 700, fontSize: "11px",
+            display: "inline-block", background: `var(--sn-accent, ${tweaks?.accentColor ?? "#ffc82e"})`,
+            color: "var(--sn-on-accent, #07172f)", fontWeight: 700, fontSize: "11px",
             padding: "2px 10px", borderRadius: "999px"
           }}>Featured</span>
         </div>
@@ -461,22 +490,22 @@ function PostCard({ post, featured, onClick, tweaks }) {
         <div style={{ display: "flex", gap: "14px", alignItems: "center" }}>
           <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.5)" }}>{post.date}</span>
           <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.5)" }}>· {post.readTime}</span>
-          <span style={{ marginLeft: "auto", fontSize: "13px", fontWeight: 700, color: tweaks?.accentColor ?? "#ffc82e" }}>Weiterlesen →</span>
+          <span style={{ marginLeft: "auto", fontSize: "13px", fontWeight: 700, color: `var(--sn-accent-text, ${tweaks?.accentColor ?? "#ffc82e"})` }}>Weiterlesen →</span>
         </div>
       </CardTag>
     );
   }
   return (
-    <CardTag href={cardProps.href} onClick={cardProps.onClick}
+    <CardTag data-mx-block="" href={cardProps.href} onClick={cardProps.onClick}
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
       style={{
         display: "block",
         textDecoration: "none",
-        background: "white", border: "1.5px solid var(--sn-border)",
+        background: "var(--sn-card-bg)", border: "1.5px solid var(--sn-border)",
         borderRadius: radius, padding: "22px", cursor: "pointer",
         transition: "transform 0.18s, box-shadow 0.18s, border-color 0.18s",
         transform: hovered ? "translateY(-2px)" : "none",
-        boxShadow: hovered ? "0 8px 28px rgba(6,27,73,0.10)" : "0 1px 4px rgba(6,27,73,0.05)",
+        boxShadow: hovered ? "0 8px 28px rgba(var(--sn-shadow, 6,27,73),0.10)" : "0 1px 4px rgba(var(--sn-shadow, 6,27,73),0.05)",
         borderColor: hovered ? "var(--sn-blue-400)" : "var(--sn-border)"
       }}>
       <div style={{ display: "flex", gap: "6px", marginBottom: "10px", flexWrap: "wrap" }}>
@@ -540,7 +569,7 @@ function PostDetail({ post, onBack, tweaks }) {
         </div>
       </div>
 
-      <div style={{ background: "white", border: "1.5px solid var(--sn-border)", borderRadius: "14px", padding: "32px" }}>
+      <div style={{ background: "var(--sn-card-bg)", border: "1.5px solid var(--sn-border)", borderRadius: "14px", padding: "32px" }}>
         {post.summary && (
           <div style={{
             background: "var(--sn-blue-100)", borderRadius: "10px",
@@ -585,13 +614,13 @@ function Sidebar({ posts, tweaks }) {
           }} />
           <button style={{
             padding: "9px", borderRadius: "8px", border: "none",
-            background: tweaks?.accentColor ?? "#ffc82e",
-            color: "#07172f", fontWeight: 800, fontSize: "13px", cursor: "pointer"
+            background: `var(--sn-accent, ${tweaks?.accentColor ?? "#ffc82e"})`,
+            color: "var(--sn-on-accent, #07172f)", fontWeight: 800, fontSize: "13px", cursor: "pointer"
           }}>Anmelden</button>
         </div>
       </div>
 
-      <div style={{ background: "white", border: "1.5px solid var(--sn-border)", borderRadius: "14px", padding: "18px" }}>
+      <div style={{ background: "var(--sn-card-bg)", border: "1.5px solid var(--sn-border)", borderRadius: "14px", padding: "18px" }}>
         <div style={{ fontWeight: 800, fontSize: "13px", marginBottom: "12px" }}>Zuletzt veröffentlicht</div>
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           {recent.map(p => (
@@ -662,7 +691,7 @@ function InfoPage() {
   return (
     <div style={{ maxWidth: "640px" }}>
       {/* Hero card with portrait */}
-      <div className="info-hero" style={{
+      <div data-mx-block="" className="info-hero" style={{
         background: "linear-gradient(135deg, var(--sn-blue-950), var(--sn-blue-800))",
         borderRadius: "14px", marginBottom: "20px", overflow: "hidden",
         display: "flex", alignItems: "stretch", gap: "0", position: "relative", minHeight: "200px",
@@ -723,11 +752,11 @@ function InfoPage() {
         <div className="info-hero-glow" style={{
           position: "absolute", bottom: 0, left: 0,
           width: "220px", height: "220px",
-          background: "radial-gradient(circle at 50% 100%, rgba(255,210,46,0.12) 0%, transparent 70%)",
+          background: "radial-gradient(circle at 50% 100%, rgba(var(--sn-portrait-glow, 255,210,46),0.12) 0%, transparent 70%)",
           pointerEvents: "none"
         }}></div>
       </div>
-      <div style={{ background: "white", border: "1.5px solid var(--sn-border)", borderRadius: "14px", padding: "26px", marginBottom: "16px" }}>
+      <div data-mx-block="" style={{ background: "var(--sn-card-bg)", border: "1.5px solid var(--sn-border)", borderRadius: "14px", padding: "26px", marginBottom: "16px" }}>
         <h2 style={{ fontSize: "15px", fontWeight: 800, marginBottom: "10px" }}>Über diese Seite</h2>
         <p style={{ fontSize: "14px", color: "var(--sn-muted)", lineHeight: 1.7, marginBottom: "10px" }}>
           <strong style={{ color: "var(--sn-ink)" }}>sage news</strong> ist eine private Wissensplattform rund um die Sage-Produktwelt in Deutschland.
@@ -738,7 +767,7 @@ function InfoPage() {
           Kein Marketing, keine Werbung – nur das, was wirklich zählt.
         </p>
       </div>
-      <div style={{ background: "white", border: "1.5px solid var(--sn-border)", borderRadius: "14px", padding: "26px", marginBottom: "16px" }}>
+      <div data-mx-block="" style={{ background: "var(--sn-card-bg)", border: "1.5px solid var(--sn-border)", borderRadius: "14px", padding: "26px", marginBottom: "16px" }}>
         <h2 style={{ fontSize: "15px", fontWeight: 800, marginBottom: "10px" }}>So entsteht ein Bericht</h2>
         <p style={{ fontSize: "14px", color: "var(--sn-muted)", lineHeight: 1.7, marginBottom: "16px" }}>
           Sieben Schritte vom ersten Hinweis bis zum veröffentlichten Bericht, mit Korrekturschleifen unterwegs.
@@ -752,7 +781,7 @@ function InfoPage() {
           Redaktionsprozess ansehen →
         </a>
       </div>
-      <div style={{ background: "white", border: "1.5px solid var(--sn-border)", borderRadius: "14px", padding: "26px", marginBottom: "16px" }}>
+      <div data-mx-block="" style={{ background: "var(--sn-card-bg)", border: "1.5px solid var(--sn-border)", borderRadius: "14px", padding: "26px", marginBottom: "16px" }}>
         <h2 style={{ fontSize: "15px", fontWeight: 800, marginBottom: "12px" }}>Produkte im Fokus</h2>
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
           {[
@@ -843,6 +872,15 @@ function App() {
   const displayedPosts = posts.slice(0, tweaks?.postsPerPage ?? TWEAK_DEFAULTS.postsPerPage);
   const showFeed = page === "home";
 
+  // Matrix-Effekt nur auf der Startseite und erst, wenn die Beitraege stehen.
+  // Wer direkt auf #systemcheck oder #info landet, kann sofort lesen.
+  const matrixReady = page === "home" && !selectedPost && !loading && posts.length > 0;
+  useEffect(() => {
+    if (!matrixReady || !window.SageMatrix) return;
+    window.SageMatrix.arm();
+    return () => window.SageMatrix.disarm();
+  }, [matrixReady]);
+
   function navTo(p) {
     setSelectedPost(null);
     setCurrentSlug(null);
@@ -866,7 +904,7 @@ function App() {
 
   return (
     <div>
-      <Header page={page} setPage={navTo} accentColor={tweaks?.accentColor ?? TWEAK_DEFAULTS.accentColor} />
+      <Header page={page} setPage={navTo} accentColor={`var(--sn-accent, ${tweaks?.accentColor ?? TWEAK_DEFAULTS.accentColor})`} />
 
       {page === "home" && !selectedPost && <HeroBanner headerStyle={tweaks?.headerStyle ?? "banner"} />}
 
@@ -896,12 +934,16 @@ function App() {
       </div>
 
       {/* Footer */}
-      <footer style={{ borderTop: "1.5px solid var(--sn-border)", background: "white", padding: "20px" }}>
+      <footer data-mx-block="" style={{ borderTop: "1.5px solid var(--sn-border)", background: "var(--sn-card-bg)", padding: "20px" }}>
         <div style={{ maxWidth: "1140px", margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}>
           <div style={{ lineHeight: 0 }}>
-            <img src="assets/sage-news_logo_3.png" alt="sage news" style={{ height: "36px", width: "auto", display: "block", mixBlendMode: "lighten" }} />
+            <Logo height={36} />
           </div>
           <div style={{ display: "flex", gap: "20px", alignItems: "center", flexWrap: "wrap" }}>
+            <button type="button" className="matrix-start" data-matrix-pass=""
+              onClick={e => window.SageMatrix?.start(e.detail ? { x: e.clientX, y: e.clientY } : undefined)}>
+              <span className="matrix-start-pill" aria-hidden="true"></span>Matrix starten
+            </button>
             <button onClick={() => navTo("info")} style={{ background: "none", border: "none", cursor: "pointer", fontSize: "13px", color: "var(--sn-muted)" }}>Info</button>
             <button onClick={() => navTo("systemcheck")} style={{ background: "none", border: "none", cursor: "pointer", fontSize: "13px", color: "var(--sn-muted)" }}>Systemcheck</button>
             <a href="impressum/" style={{ fontSize: "13px", color: "var(--sn-muted)", textDecoration: "none" }}>Impressum</a>

@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<script>try{if(sessionStorage.getItem("sn-theme")==="red")document.documentElement.dataset.theme="red"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sage 100, Sage X3, Sage Operations und Sage HR – Neuigkeiten | sage news</title>
 <meta name="description" content="Aktuelle Meldungen zu Sage 100, Sage X3, Sage Operations und Sage HR: LiveUpdates, Service Packs, Systemvoraussetzungen, API-Änderungen und Compliance-Themen – kompakt zusammengefasst.">
@@ -23,6 +24,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"sage news","url":"https://sage-news.de/","inLanguage":"de-DE","description":"Neuigkeiten zu Sage 100, Sage X3, Sage Operations und Sage HR."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"sage news","url":"https://sage-news.de/","logo":"https://sage-news.de/assets/sage-news_logo_3.png","founder":{"@type":"Person","name":"René Münz"}}</script>
 <style>
+@font-face { font-family: 'Share Tech Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/share-tech-mono-400-latin.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/Inter-400.ttf') format('truetype'); }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('assets/fonts/Inter-500.ttf') format('truetype'); }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('assets/fonts/Inter-600.ttf') format('truetype'); }
@@ -77,17 +79,178 @@ body {
 .prose pre { background: var(--sn-ink); color: #e2e8f0; padding: 16px; border-radius: 10px; overflow-x: auto; margin-bottom: 1em; }
 .prose pre code { background: none; padding: 0; color: inherit; }
 .prose hr { border: none; border-top: 1.5px solid var(--sn-border); margin: 1.5em 0; }
+
+/* ── Rote Version (rote Pille) ───────────────────────────────────
+   Farben aus assets/sage-news_banner_red. Die --sn-blue-*-Namen bleiben, damit
+   app.jsx nur eine Palette kennt; hier stehen dahinter Rottoene. */
+html[data-theme="red"] {
+  --sn-blue-950: #3d0717;
+  --sn-blue-900: #5f0a22;
+  --sn-blue-800: #980f2c;
+  --sn-blue-600: #c20d2b;
+  --sn-blue-400: #ef4550;
+  --sn-blue-200: #ffc4c9;
+  --sn-blue-100: #ffe3e5;
+  --sn-ink: #2b0510;
+  --sn-muted: #77404c;
+  --sn-border: #eda9b0;
+  --sn-accent-yellow: #ffc82e;
+  --sn-bg: #f8c9cd;
+  --sn-card-bg: #fff5f5;
+  --sn-accent: #dc1431;
+  --sn-on-accent: #ffffff;
+  --sn-accent-text: #ffb3ba;
+  --sn-shadow: 61,7,23;
+  --sn-glow: 239,69,80;
+  --sn-portrait-glow: 239,69,80;
+  --cat-s100-bg: #980f2c;   --cat-s100-fg: #ffffff;
+  --cat-ops-bg: #ffc4c9;    --cat-ops-fg: #6d0a22;
+  --cat-x3-bg: #3d0717;     --cat-x3-fg: #ffc4c9;
+  --cat-intact-bg: #f58a93; --cat-intact-fg: #3d0717;
+  --cat-hr-bg: #ffffff;     --cat-hr-fg: #b00d29;
+  --tag-bg: #fadfe1;        --tag-fg: #77253a;
+}
+html[data-theme="red"] a[data-mx-block] { color: var(--sn-ink); }
+html[data-theme="red"] ::selection { background: #980f2c; color: #fff; }
+html[data-theme="red"] :focus-visible { outline: 3px solid #ef4550; outline-offset: 2px; }
+html[data-theme="red"] .info-hero-portrait-image { filter: url(#sn-duotone-red); }
+/* Das vorgerenderte Markup ist blau; bis React uebernimmt, nicht zeigen. */
+html[data-theme="red"] .sn-ssg { visibility: hidden; }
+
+/* ── Matrix-Effekt (src/matrix.js) ─────────────────────────────── */
+.matrix-start {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 13px; color: var(--sn-muted);
+}
+.matrix-start:hover { color: var(--sn-ink); }
+.matrix-start-pill {
+  width: 26px; height: 12px; border-radius: 6px; transform: rotate(-18deg);
+  background: linear-gradient(90deg, #1769e0 50%, #dc1431 50%);
+}
+[data-mx-gone] { visibility: hidden !important; }
+/* Auf der Seite UND in den Scherben: die Buchstaben zeichnet das Canvas. */
+.mx-letters #root *, .mx-letters .mx-shards * { -webkit-text-fill-color: transparent !important; }
+
+.mx {
+  --mx-ground: #02040c;
+  position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; outline: none;
+  cursor: default; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.mx-shards, .mx-veil, .mx-canvas, .mx-pills { position: absolute; inset: 0; }
+.mx-shards { pointer-events: none; isolation: isolate; }
+.mx-shards > * { will-change: transform; }
+.mx-canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
+.mx-pill {
+  position: absolute; left: 0; top: 0; width: 80px; height: 46px;
+  display: grid; place-items: center; padding: 0; border: 0; background: none;
+  cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent;
+}
+.mx-pill-body {
+  position: relative; display: block; width: 60px; height: 25px; border-radius: 12.5px;
+  --hi: #7cc0ff; --mid: #1769e0; --lo: #0a3a9c;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.2) 49%, rgba(255,255,255,.22) 49%, rgba(255,255,255,0) 54%),
+    linear-gradient(180deg, var(--hi), var(--mid) 42%, var(--lo));
+  box-shadow: 0 10px 24px rgba(0,6,28,.7);
+}
+.mx-pill-body::after {
+  content: ""; position: absolute; left: 8px; right: 8px; top: 3px; height: 7px; border-radius: 4px;
+  background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.04));
+}
+.mx-pill-red .mx-pill-body { --hi: #ff8e98; --mid: #e0142f; --lo: #8b0820; }
+.mx-pill:hover .mx-pill-body { filter: brightness(1.18); }
+.mx-pill:active .mx-pill-body { filter: brightness(.9); }
+.mx-pill:focus-visible { outline: none; }
+.mx-pill:focus-visible .mx-pill-body { outline: 3px solid #fff; outline-offset: 4px; }
+.mx-foot {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 16px 14px;
+  text-align: center; color: #cfe6ff; pointer-events: none;
+  opacity: 0; transition: opacity .6s;
+  background: linear-gradient(180deg, rgba(2,4,12,0), rgba(2,4,12,.92) 55%);
+}
+.is-rain .mx-foot { opacity: 1; }
+.mx-hint { font-size: 17px; font-weight: 600; opacity: 0; transition: opacity 1.2s; }
+.is-hint .mx-hint { opacity: 1; }
+.mx-legal { display: flex; justify-content: center; gap: 8px; }
+.mx-legal a { pointer-events: auto; padding: 10px; font-size: 13px; color: #a9c9ee; text-decoration: none; }
+.mx-legal a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.mx-legal a:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 6px; }
+.is-leaving .mx-foot { opacity: 0; transition-duration: .2s; }
+.is-leaving .mx-pill { opacity: 0; pointer-events: none; transition: opacity .25s; }
+.is-leaving .mx-pill.is-chosen { opacity: 1; animation: mx-swallow .55s cubic-bezier(.2,.8,.2,1) forwards; }
+
+/* Abschiedstext nach der Pille */
+.is-letter { touch-action: auto; }
+.mx-letter {
+  position: absolute; inset: 0; display: flex; overflow-y: auto; overscroll-behavior: contain;
+  padding: clamp(36px, 6vh, 72px) 24px 76px;
+  /* laeuft unten weich aus: zeigt, dass es weitergeht */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 88px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 88px), transparent);
+  color: var(--text); scrollbar-color: var(--line) transparent;
+  user-select: text; -webkit-user-select: text; cursor: auto;
+  font-family: 'Share Tech Mono', ui-monospace, Menlo, Consolas, monospace; font-variant-ligatures: none;
+  transition: opacity .25s;
+}
+.mx-letter[data-pill="blue"] { --title: #62bdff; --text: #c9e4ff; --line: #2b63b8; --btn: #1769e0; --btn-hi: #2f7ff2; }
+.mx-letter[data-pill="red"] { --title: #ff6b78; --text: #ffd6da; --line: #98324a; --btn: #dc1431; --btn-hi: #ec2c48; }
+.mx-letter ::selection { background: var(--btn); color: #fff; }
+.mx-letter article { width: 100%; max-width: 72ch; margin: auto; font-size: clamp(17px, 1.2vw + 12px, 19px); line-height: 1.6; }
+.mx-letter h2 {
+  font-size: clamp(32px, 5.4vw, 58px); font-weight: 400; line-height: 1.08; letter-spacing: -.02em;
+  color: var(--title); margin-bottom: .7em; text-wrap: balance;
+  text-shadow: 0 2px 22px color-mix(in srgb, var(--title) 55%, transparent);
+}
+/* Schreibmarke: blinkt ein paar Mal und bleibt dann stehen */
+.mx-letter h2::after {
+  content: ""; display: inline-block; width: .5em; height: .78em; margin-left: .16em;
+  vertical-align: -.06em; background: currentColor; animation: mx-caret 1s steps(1) 8;
+}
+.mx-live { color: #fff; text-shadow: 0 1px 12px var(--title); }
+.mx-rest { color: transparent; }
+.mx-letter h2:focus { outline: none !important; }
+.mx-letter article > p { margin-bottom: 1.15em; white-space: pre-line; }
+.mx-letter article > p:first-of-type { font-size: 1.2em; color: #fff; }
+.mx-letter-contact a { color: var(--title); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.mx-letter-contact a:hover { color: #fff; }
+.mx-next {
+  display: block; min-height: 52px; min-width: 168px; margin: 30px 0 24px; padding: 0 36px;
+  border: 0; border-radius: 26px; background: var(--btn); color: #fff;
+  font: inherit; font-size: 20px; cursor: pointer; transition: background .15s;
+}
+.mx-next:hover { background: var(--btn-hi); }
+.mx-next:active { background: var(--btn); transform: translateY(1px); }
+.mx-letter :is(a, button):focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 4px; }
+.mx-letter .mx-next:focus-visible { border-radius: 26px; }
+.mx-letter article > .mx-legal { justify-content: flex-start; margin: 0 0 0 -10px; }
+.mx-letter .mx-legal a { color: var(--text); }
+.is-done .mx-letter { opacity: 0; animation: none; }
+.mx-next, .mx-letter .mx-legal { animation: mx-letter-in .8s .8s both; }
+@keyframes mx-letter-in { from { opacity: 0; } }
+@keyframes mx-caret { 50% { opacity: 0; } }
+@keyframes mx-swallow { 30% { scale: 1.3; opacity: 1; } 100% { scale: .2; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mx-foot, .mx-hint, .is-leaving .mx-pill, .mx-letter, .mx-letter *, .mx-letter h2::after { transition: none; animation: none; }
+  .is-leaving .mx-pill.is-chosen { animation: none; opacity: 0; }
+}
 </style>
 
 </head>
 <body>
-<div id="root"><!--SSG:HOME--><div style="max-width:1140px;margin:0 auto;padding:24px 20px 64px"><h1>sage news – Neuigkeiten zu Sage 100, Sage X3, Sage Operations und Sage HR</h1><nav><a href="/kategorie/sage-100/">Sage 100</a> <a href="/kategorie/sage-x3/">Sage X3</a> <a href="/kategorie/sage-operations/">Sage Operations</a> <a href="/kategorie/sage-intact/">Sage Intact</a> <a href="/kategorie/sage-hr/">Sage HR</a> </nav><div class="post-grid-regular" style="display:grid;grid-template-columns:repeat(2, 1fr);gap:16px"><a href="/systemvoraussetzungen-sage-100-9-0-12/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#dceeff;color:#0a3b93;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage 100</span><span style="display:inline-block;background:#e8f0fe;color:#1a56db;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Systemvoraussetzungen für Sage 100 Version 9.0.12 veröffentlicht</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Sage hat die Systemvoraussetzungen für Sage 100 Version 9.0.12 (Stand Oktober 2026) veröffentlicht. Neu ist ein Firewall-Eintrag für die Online-Kursabfrage. Der Systemcheck auf sage-news.de ist bereits angepasst.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-11-26" style="font-size:12px;color:var(--sn-muted)">26. Nov 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 1 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-100-9-0-12-live-sprachpaket-englisch/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#dceeff;color:#0a3b93;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage 100</span><span style="display:inline-block;background:#e8f0fe;color:#1a56db;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage 100 9.0.12 ist live: Access-Dialoge im Ruhestand, E-Rechnung mit Nebenjob und ein englisches Sprachpaket zum Nachladen</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Sage 100 9.0.12 ist live: neue Oberfläche, viele E-Rechnungs-Stellschrauben, Intrastat-CORE und DATEV-Altlasten raus. Das englische Sprachpaket gibt es separat.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-11-19" style="font-size:12px;color:var(--sn-muted)">19. Nov 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 6 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-operations-november-2026-neuerungen/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#fde8cc;color:#7b3a00;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage Operations</span><span style="display:inline-block;background:#f0f0f0;color:#374151;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release, Neu</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage Operations: November-Update — Avalara, Margen-Transparenz und ein Lügendetektor für die API</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Das November-Update für Sage Operations bringt die direkte Avalara-Steuerberechnung, Margen- und Bruttogewinnanzeige im Auftragskopf, erweiterte Lieferantenexporte nach Excel sowie neue Performance-Diagnosefunktionen.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-11-09" style="font-size:12px;color:var(--sn-muted)">9. November 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 2 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-100-9-0-12-pilotversion-neuerungen/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#dceeff;color:#0a3b93;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage 100</span><span style="display:inline-block;background:#e8f0fe;color:#1a56db;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage 100 9.0.12 Pilotversion – Anlagenbuchhaltung im neuen Gewand, DMS-Mehrfachablage und ein Berg E-Rechnungs-Fixes</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Unverbindliche Vorab-Info zur Pilotversion der Sage 100 9.0.12. Anlagenbuchhaltung in neuer Technik, DMS-Mehrfachablage, DATEV-Altlasten raus und reichlich E-Rechnungs-Korrekturen.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-11-06" style="font-size:12px;color:var(--sn-muted)">6. Nov 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 5 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-operations-e-rechnung-stammdaten-oktober-update/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#fde8cc;color:#7b3a00;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage Operations</span><span style="display:inline-block;background:#f0f0f0;color:#374151;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Compliance, Release</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage Operations: Stammdaten und Konfiguration für die E-Rechnung in Deutschland</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Mit dem Oktober-Update erhalten Anwender von Sage Operations neue Stammdaten- und Einstellungsoptionen zur E-Rechnung in Deutschland. Unternehmen sollten ihre Stammdaten jetzt prüfen.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-11-03" style="font-size:12px;color:var(--sn-muted)">3. November 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 2 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-100-php-schwachstellen-ueberblick/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#dceeff;color:#0a3b93;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage 100</span><span style="display:inline-block;background:#fde8e8;color:#9b1c1c;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Compliance</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage 100: PHP-Schwachstellen CVE-2026-109618 und CVE-2026-109619 im Überblick</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Sage hat die Auswirkungen der PHP-Schwachstellen CVE-2026-109618 und CVE-2026-109619 geprüft: Kernprodukte wie Sage 100 und DMS nutzen kein PHP, die Onlinehilfe wird noch analysiert.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-10-23" style="font-size:12px;color:var(--sn-muted)">23. Oktober 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 1 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-operations-release-zeitplan-oktober-2026/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#fde8cc;color:#7b3a00;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage Operations</span><span style="display:inline-block;background:#f0f0f0;color:#374151;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release, Cloud</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage Operations: Release-Zeitplan und Wartungsfenster für Oktober 2026</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Für Sage Operations steht das Oktober-Release 2026 an. Die Bereitstellung für Europa und Südafrika erfolgt am Samstag, den 17. Oktober 2026, zwischen 05:00 und 08:00 Uhr MEZ.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-10-15" style="font-size:12px;color:var(--sn-muted)">15. Oktober 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 2 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-operations-oktober-2026-neuerungen/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#fde8cc;color:#7b3a00;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage Operations</span><span style="display:inline-block;background:#f0f0f0;color:#374151;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release, Neu</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage Operations: Oktober-Update im Detail — E-Rechnung, Marge im Auftrag, Anlage nach Buchung</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Das Oktober-Update für Sage Operations bereitet die deutsche E-Rechnung vor, zeigt Mengen und Margen direkt im Verkaufsauftrag und öffnet gebuchte Rechnungen und Gutschriften für nachträgliche Anhänge und Custom Fields.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-10-15" style="font-size:12px;color:var(--sn-muted)">15. Oktober 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 2 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a></div></div><!--/SSG:HOME--></div>
+<div id="root"><!--SSG:HOME--><div class="sn-ssg" style="max-width:1140px;margin:0 auto;padding:24px 20px 64px"><h1>sage news – Neuigkeiten zu Sage 100, Sage X3, Sage Operations und Sage HR</h1><nav><a href="/kategorie/sage-100/">Sage 100</a> <a href="/kategorie/sage-x3/">Sage X3</a> <a href="/kategorie/sage-operations/">Sage Operations</a> <a href="/kategorie/sage-intact/">Sage Intact</a> <a href="/kategorie/sage-hr/">Sage HR</a> </nav><div class="post-grid-regular" style="display:grid;grid-template-columns:repeat(2, 1fr);gap:16px"><a href="/systemvoraussetzungen-sage-100-9-0-12/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#dceeff;color:#0a3b93;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage 100</span><span style="display:inline-block;background:#e8f0fe;color:#1a56db;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Systemvoraussetzungen für Sage 100 Version 9.0.12 veröffentlicht</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Sage hat die Systemvoraussetzungen für Sage 100 Version 9.0.12 (Stand Oktober 2026) veröffentlicht. Neu ist ein Firewall-Eintrag für die Online-Kursabfrage. Der Systemcheck auf sage-news.de ist bereits angepasst.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-11-26" style="font-size:12px;color:var(--sn-muted)">26. Nov 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 1 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-100-9-0-12-live-sprachpaket-englisch/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#dceeff;color:#0a3b93;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage 100</span><span style="display:inline-block;background:#e8f0fe;color:#1a56db;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage 100 9.0.12 ist live: Access-Dialoge im Ruhestand, E-Rechnung mit Nebenjob und ein englisches Sprachpaket zum Nachladen</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Sage 100 9.0.12 ist live: neue Oberfläche, viele E-Rechnungs-Stellschrauben, Intrastat-CORE und DATEV-Altlasten raus. Das englische Sprachpaket gibt es separat.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-11-19" style="font-size:12px;color:var(--sn-muted)">19. Nov 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 6 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-operations-november-2026-neuerungen/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#fde8cc;color:#7b3a00;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage Operations</span><span style="display:inline-block;background:#f0f0f0;color:#374151;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release, Neu</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage Operations: November-Update — Avalara, Margen-Transparenz und ein Lügendetektor für die API</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Das November-Update für Sage Operations bringt die direkte Avalara-Steuerberechnung, Margen- und Bruttogewinnanzeige im Auftragskopf, erweiterte Lieferantenexporte nach Excel sowie neue Performance-Diagnosefunktionen.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-11-09" style="font-size:12px;color:var(--sn-muted)">9. November 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 2 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-100-9-0-12-pilotversion-neuerungen/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#dceeff;color:#0a3b93;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage 100</span><span style="display:inline-block;background:#e8f0fe;color:#1a56db;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage 100 9.0.12 Pilotversion – Anlagenbuchhaltung im neuen Gewand, DMS-Mehrfachablage und ein Berg E-Rechnungs-Fixes</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Unverbindliche Vorab-Info zur Pilotversion der Sage 100 9.0.12. Anlagenbuchhaltung in neuer Technik, DMS-Mehrfachablage, DATEV-Altlasten raus und reichlich E-Rechnungs-Korrekturen.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-11-06" style="font-size:12px;color:var(--sn-muted)">6. Nov 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 5 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-operations-e-rechnung-stammdaten-oktober-update/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#fde8cc;color:#7b3a00;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage Operations</span><span style="display:inline-block;background:#f0f0f0;color:#374151;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Compliance, Release</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage Operations: Stammdaten und Konfiguration für die E-Rechnung in Deutschland</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Mit dem Oktober-Update erhalten Anwender von Sage Operations neue Stammdaten- und Einstellungsoptionen zur E-Rechnung in Deutschland. Unternehmen sollten ihre Stammdaten jetzt prüfen.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-11-03" style="font-size:12px;color:var(--sn-muted)">3. November 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 2 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-100-php-schwachstellen-ueberblick/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#dceeff;color:#0a3b93;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage 100</span><span style="display:inline-block;background:#fde8e8;color:#9b1c1c;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Compliance</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage 100: PHP-Schwachstellen CVE-2026-109618 und CVE-2026-109619 im Überblick</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Sage hat die Auswirkungen der PHP-Schwachstellen CVE-2026-109618 und CVE-2026-109619 geprüft: Kernprodukte wie Sage 100 und DMS nutzen kein PHP, die Onlinehilfe wird noch analysiert.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-10-23" style="font-size:12px;color:var(--sn-muted)">23. Oktober 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 1 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-operations-release-zeitplan-oktober-2026/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#fde8cc;color:#7b3a00;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage Operations</span><span style="display:inline-block;background:#f0f0f0;color:#374151;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release, Cloud</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage Operations: Release-Zeitplan und Wartungsfenster für Oktober 2026</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Für Sage Operations steht das Oktober-Release 2026 an. Die Bereitstellung für Europa und Südafrika erfolgt am Samstag, den 17. Oktober 2026, zwischen 05:00 und 08:00 Uhr MEZ.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-10-15" style="font-size:12px;color:var(--sn-muted)">15. Oktober 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 2 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a><a href="/sage-operations-oktober-2026-neuerungen/" style="display:block;text-decoration:none;background:white;border:1.5px solid var(--sn-border);border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(6,27,73,0.05)"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;background:#fde8cc;color:#7b3a00;font-weight:700;font-size:11px;letter-spacing:0.03em;padding:2px 8px;border-radius:999px;white-space:nowrap">Sage Operations</span><span style="display:inline-block;background:#f0f0f0;color:#374151;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap">Release, Neu</span></div><h3 style="font-size:15px;font-weight:700;line-height:1.35;margin:0 0 8px">Sage Operations: Oktober-Update im Detail — E-Rechnung, Marge im Auftrag, Anlage nach Buchung</h3><p style="font-size:13px;color:var(--sn-muted);line-height:1.6;margin:0 0 14px">Das Oktober-Update für Sage Operations bereitet die deutsche E-Rechnung vor, zeigt Mengen und Margen direkt im Verkaufsauftrag und öffnet gebuchte Rechnungen und Gutschriften für nachträgliche Anhänge und Custom Fields.</p><div style="display:flex;gap:10px;align-items:center"><time datetime="2026-10-15" style="font-size:12px;color:var(--sn-muted)">15. Oktober 2026</time><span style="font-size:12px;color:var(--sn-muted)">· 2 min</span><span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--sn-blue-600)">Weiterlesen →</span></div></a></div></div><!--/SSG:HOME--></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="sn-duotone-red" color-interpolation-filters="sRGB">
+  <feColorMatrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>
+  <feComponentTransfer><feFuncR type="table" tableValues=".2 .82 1"/><feFuncG type="table" tableValues=".02 .16 .96"/><feFuncB type="table" tableValues=".07 .24 .96"/></feComponentTransfer>
+</filter></svg>
 
 <script src="assets/js/react.production.min.js"></script>
 <script src="assets/js/react-dom.production.min.js"></script>
 <script src="assets/js/marked.min.js"></script>
-<script src="assets/js/tweaks-panel.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/tweaks-panel.js?v=fa1aed4019"></script>
+<script src="assets/js/matrix.js?v=fa1aed4019"></script>
+<script src="assets/js/app.js?v=fa1aed4019"></script>
 
 </body>
 </html>
