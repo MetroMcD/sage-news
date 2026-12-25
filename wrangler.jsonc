@@ -6,7 +6,10 @@
     "enabled": true
   },
   "assets": {
-    "directory": "."
+    // Pause-Seite. Zum Wiederanschalten "directory": "." und not_found_handling entfernen.
+    "directory": "./pause",
+    // Alte Adressen zeigen die Pause-Seite statt eines 404.
+    "not_found_handling": "single-page-application"
   },
   "compatibility_flags": [
     "nodejs_compat"
