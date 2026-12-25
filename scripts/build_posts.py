@@ -23,7 +23,7 @@ SITEMAP_PATH = ROOT / 'sitemap.xml'
 FEED_PATH = ROOT / 'feed.xml'
 SITE = 'https://sage-news.de'
 AUTHOR = 'René Münz'
-EXCLUDE_DIRS = {'assets', 'posts', 'uploads', 'datenschutz', 'impressum', 'redaktionsfluss', '.git', '.github', '.state', 'scripts', 'node_modules', 'kategorie', 'src'}
+EXCLUDE_DIRS = {'assets', 'posts', 'uploads', 'datenschutz', 'impressum', 'redaktionsfluss', '.git', '.github', '.state', 'scripts', 'node_modules', 'kategorie', 'src', 'pause'}
 # Statische Seiten, die neben Startseite und Beiträgen in die Sitemap gehören.
 # Cloudflare normalisiert /foo.html -> /foo, deshalb steht systemcheck ohne Endung hier.
 STATIC_URLS = ['/impressum/', '/datenschutz/', '/systemcheck', '/redaktionsfluss/']
